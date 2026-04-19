@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block page_title %}Analytics{% endblock %}
+{% block page_sub %}Visualize your academic journey · CGPA: {{ cgpa }}{% endblock %}
+{% block topbar_actions %}{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div class="card glass"><h3>SGPA per Semester</h3><canvas id="c1" height="120"></canvas></div>
+  <div class="card glass"><h3>CGPA Trend</h3><canvas id="c2" height="120"></canvas></div>
+</div>
+<div class="grid-2">
+  <div class="card glass"><h3>Last Semester — Subject Performance</h3><canvas id="c3" height="120"></canvas></div>
+  <div class="card glass"><h3>Grade Distribution</h3><canvas id="c4" height="120"></canvas></div>
+</div>
+<div class="card glass">
+  <h3>⚠ Weak Subjects</h3>
+  {% if weak %}
+    <table class="table">
+      <thead><tr><th>Subject</th><th>Sem</th><th>Marks</th><th>Grade</th></tr></thead>
+      <tbody>
+      {% for w in weak %}<tr><td>{{ w.name }}</td><td>{{ w.sem }}</td><td>{{ w.total }}</td><td><span class="grade g-{{ w.grade }}">{{ w.grade }}</span></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  {% else %}<div class="empty">No weak subjects detected. Great job! 🎉</div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const sgpaLabels = {{ sgpa_labels|safe }};
+const sgpaValues = {{ sgpa_values|safe }};
+const cgpaTrend  = {{ cgpa_trend|safe }};
+const subjLabels = {{ subj_labels|safe }};
+const subjValues = {{ subj_values|safe }};
+const gradeLabels= {{ grade_labels|safe }};
+const gradeValues= {{ grade_values|safe }};
+const neon = '#39ff88';
+const grid = { color: 'rgba(255,255,255,0.06)' };
+
+if (sgpaLabels.length) new Chart(document.getElementById('c1'), {
+  type:'bar', data:{labels:sgpaLabels.map(l=>'Sem '+l), datasets:[{label:'SGPA', data:sgpaValues, backgroundColor:neon, borderRadius:8}]},
+  options:{plugins:{legend:{display:false}}, scales:{y:{min:0,max:10,grid},x:{grid}}}
+});
+if (cgpaTrend.length) new Chart(document.getElementById('c2'), {
+  type:'line', data:{labels:sgpaLabels.map(l=>'Sem '+l), datasets:[{label:'CGPA', data:cgpaTrend, borderColor:neon, backgroundColor:'rgba(57,255,136,.15)', fill:true, tension:.4, borderWidth:3}]},
+  options:{plugins:{legend:{display:false}}, scales:{y:{min:0,max:10,grid},x:{grid}}}
+});
+if (subjLabels.length) new Chart(document.getElementById('c3'), {
+  type:'bar', data:{labels:subjLabels, datasets:[{label:'Marks', data:subjValues, backgroundColor:'#22d3ee', borderRadius:8}]},
+  options:{indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{min:0,max:100,grid},y:{grid}}}
+});
+if (gradeLabels.length) new Chart(document.getElementById('c4'), {
+  type:'doughnut',
+  data:{labels:gradeLabels, datasets:[{data:gradeValues, backgroundColor:['#39ff88','#22d3ee','#a78bfa','#facc15','#fb7185','#fb923c','#94a3b8','#64748b']}]},
+  options:{plugins:{legend:{position:'bottom', labels:{color:'#cbd5e1'}}}}
+});
+</script>
+{% endblock %}

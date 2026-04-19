@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block page_title %}Profile{% endblock %}
+{% block topbar_actions %}{% endblock %}
+{% block content %}
+<div class="card glass form-card">
+  <form method="post" enctype="multipart/form-data" class="form">
+    {% csrf_token %}
+    <h3>Account</h3>
+    {% for f in u_form %}<label>{{ f.label }}</label>{{ f }}{% endfor %}
+    <h3 style="margin-top:16px">Profile</h3>
+    {% for f in p_form %}<label>{{ f.label }}</label>{{ f }}{% endfor %}
+    <button class="btn btn-primary">Save</button>
+  </form>
+</div>
+{% endblock %}

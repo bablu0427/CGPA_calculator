@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CGPA Portfolio{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app">
+  <aside class="sidebar glass">
+    <div class="brand">
+      <div class="brand-logo">CG</div>
+      <div>
+        <div class="brand-title">CGPA</div>
+        <div class="brand-sub">Portfolio</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="{% url 'academics:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><span>📊</span> Overview</a>
+      <a href="{% url 'academics:calculator' %}" class="nav-link {% if request.resolver_match.url_name == 'calculator' %}active{% endif %}"><span>🧮</span> Calculator</a>
+      <a href="{% url 'analytics_app:analytics' %}" class="nav-link"><span>📈</span> Analytics</a>
+      <a href="{% url 'academics:planner' %}" class="nav-link"><span>🗓️</span> Planner</a>
+      <a href="{% url 'academics:attendance' %}" class="nav-link"><span>✅</span> Attendance</a>
+      <a href="{% url 'academics:goals' %}" class="nav-link"><span>🎯</span> Goals</a>
+      <a href="{% url 'analytics_app:ai' %}" class="nav-link"><span>🤖</span> AI Insights</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{% url 'users:profile' %}" class="nav-link"><span>👤</span> Profile</a>
+      <a href="{% url 'users:notifications' %}" class="nav-link"><span>🔔</span> Notifications</a>
+      <form action="{% url 'users:logout' %}" method="post" style="margin-top:8px">
+        {% csrf_token %}
+        <button type="submit" class="nav-link logout-btn"><span>🚪</span> Logout</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar glass">
+      <div>
+        <h1 class="page-title">{% block page_title %}Performance Overview{% endblock %}</h1>
+        <p class="page-sub">{% block page_sub %}Welcome back, {{ user.username }} 👋{% endblock %}</p>
+      </div>
+      <div class="topbar-actions">
+        {% block topbar_actions %}
+          <a href="{% url 'academics:add_semester' %}" class="btn btn-primary">+ Add Semester</a>
+        {% endblock %}
+        <button id="themeToggle" class="theme-btn" title="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="messages">
+        {% for m in messages %}<div class="msg msg-{{ m.tags }}">{{ m }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="content fade-in">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% else %}
+  <div class="auth-shell">
+    {% block auth %}{% endblock %}
+  </div>
+{% endif %}
+
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

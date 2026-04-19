@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block page_title %}Attendance{% endblock %}
+{% block page_sub %}Overall: {{ overall }}%{% endblock %}
+{% block topbar_actions %}{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div class="card glass">
+    <h3>Add Subject</h3>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% for f in form %}<label>{{ f.label }}</label>{{ f }}{% endfor %}
+      <button class="btn btn-primary">Add</button>
+    </form>
+  </div>
+  <div class="card glass">
+    <h3>Records</h3>
+    <table class="table">
+      <thead><tr><th>Subject</th><th>Held</th><th>Attended</th><th>%</th><th></th></tr></thead>
+      <tbody>
+      {% for r in records %}
+        <tr>
+          <td>{{ r.subject_name }}</td><td>{{ r.classes_held }}</td><td>{{ r.classes_attended }}</td>
+          <td><b class="{% if r.percentage < 75 %}bad{% else %}good{% endif %}">{{ r.percentage }}%</b></td>
+          <td><a href="{% url 'academics:delete_attendance' r.pk %}">🗑️</a></td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="empty">No records.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

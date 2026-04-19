@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block page_title %}Goals{% endblock %}
+{% block topbar_actions %}{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div class="card glass">
+    <h3>Set a Goal</h3>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% for f in form %}<label>{{ f.label }}</label>{{ f }}{% endfor %}
+      <button class="btn btn-primary">Add Goal</button>
+    </form>
+  </div>
+  <div class="card glass">
+    <h3>Your Goals</h3>
+    {% for g in goals %}
+      <div class="task {% if g.achieved %}done{% endif %}">
+        <div>
+          <div class="task-title">{{ g.title }}</div>
+          <div class="task-meta">Target CGPA: <b>{{ g.target_cgpa }}</b>{% if g.deadline %} · by {{ g.deadline }}{% endif %}</div>
+        </div>
+        <div class="task-actions">
+          <a href="{% url 'academics:toggle_goal' g.pk %}">{% if g.achieved %}↩{% else %}✓{% endif %}</a>
+          <a href="{% url 'academics:delete_goal' g.pk %}">🗑️</a>
+        </div>
+      </div>
+    {% empty %}<div class="empty">No goals yet.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

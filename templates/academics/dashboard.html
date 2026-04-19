@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="grid-3">
+  <div class="card glass cgpa-card">
+    <div class="card-label">Current CGPA</div>
+    <div class="cgpa-ring" data-value="{{ cgpa }}" data-max="10">
+      <svg viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle class="ring-fg" cx="60" cy="60" r="52"/>
+      </svg>
+      <div class="cgpa-value">
+        <strong>{{ cgpa }}</strong>
+        <span>/ 10</span>
+      </div>
+    </div>
+    <div class="card-foot">Target: {{ target_cgpa }}</div>
+  </div>
+
+  <div class="card glass">
+    <div class="card-label">Total Credits</div>
+    <div class="big-num">{{ total_credits }}</div>
+    <div class="card-foot">{{ total_subjects }} subjects across {{ semesters|length }} semester{{ semesters|length|pluralize }}</div>
+  </div>
+
+  <div class="card glass">
+    <div class="card-label">Semesters</div>
+    <div class="big-num">{{ semesters|length }}</div>
+    <div class="card-foot">{% if backlogs %}<span class="badge bad">{{ backlogs }} backlog{{ backlogs|pluralize }}</span>{% else %}<span class="badge good">No backlogs ✓</span>{% endif %}</div>
+  </div>
+</div>
+
+<div class="card glass">
+  <div class="card-head">
+    <h3>SGPA Trend</h3>
+    <a href="{% url 'analytics_app:analytics' %}" class="link-arrow">View analytics →</a>
+  </div>
+  <canvas id="sgpaChart" height="90"></canvas>
+</div>
+
+<div class="card glass">
+  <div class="card-head">
+    <h3>Your Semesters</h3>
+    <a href="{% url 'academics:add_semester' %}" class="btn btn-ghost">+ Add</a>
+  </div>
+  {% if semesters %}
+    <div class="sem-grid">
+      {% for s in semesters %}
+        <a class="sem-tile glass-soft" href="{% url 'academics:semester_detail' s.pk %}">
+          <div class="sem-name">Sem {{ s.name }}</div>
+          <div class="sem-sgpa">{{ s.sgpa }}</div>
+          <div class="sem-meta">{{ s.subjects.count }} subjects · {{ s.total_credits }} cr</div>
+          {% if s.has_backlog %}<span class="badge bad">Backlog</span>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">No semesters yet. Click <b>+ Add Semester</b> to begin.</div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const sgpaData = {{ sgpa_data|safe }};
+  const ctx = document.getElementById('sgpaChart');
+  if (ctx && sgpaData.length) {
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: sgpaData.map(d => 'Sem ' + d.name),
+        datasets: [{
+          label: 'SGPA',
+          data: sgpaData.map(d => d.sgpa),
+          borderColor: '#39ff88',
+          backgroundColor: 'rgba(57,255,136,0.15)',
+          fill: true, tension: 0.4, borderWidth: 3,
+          pointBackgroundColor: '#39ff88', pointRadius: 5,
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 10, grid: { color: 'rgba(255,255,255,0.06)' } },
+          x: { grid: { color: 'rgba(255,255,255,0.04)' } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

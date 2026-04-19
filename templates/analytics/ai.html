@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block page_title %}AI Insights{% endblock %}
+{% block page_sub %}Predictions & personalized suggestions{% endblock %}
+{% block topbar_actions %}{% endblock %}
+{% block content %}
+<div class="grid-3">
+  <div class="card glass"><div class="card-label">Current CGPA</div><div class="big-num">{{ cgpa }}</div></div>
+  <div class="card glass"><div class="card-label">Target CGPA</div><div class="big-num">{{ target }}</div></div>
+  <div class="card glass"><div class="card-label">Predicted next SGPA</div><div class="big-num neon">{{ predicted|default:"—" }}</div></div>
+</div>
+
+<div class="card glass">
+  <h3>Required performance to reach target</h3>
+  {% if required_sgpa is not None %}
+    <p>You have completed <b>{{ completed }}</b> semester(s). To reach a CGPA of <b>{{ target }}</b> in 8 semesters, your average SGPA in the remaining <b>{{ remaining }}</b> semester(s) needs to be:</p>
+    <div class="big-num neon">{{ required_sgpa }}</div>
+  {% else %}
+    <div class="empty">Add at least one semester to compute predictions.</div>
+  {% endif %}
+</div>
+
+<div class="card glass">
+  <h3>Suggestions</h3>
+  <ul class="suggest-list">
+    {% for s in suggestions %}<li>{{ s }}</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

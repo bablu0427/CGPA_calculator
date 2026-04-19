@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block page_title %}{% if edit %}Edit Subject{% else %}Add Subject{% endif %}{% endblock %}
+{% block page_sub %}Semester {{ sem.name }}{% endblock %}
+{% block topbar_actions %}{% endblock %}
+{% block content %}
+<div class="card glass form-card">
+  <form method="post" class="form">
+    {% csrf_token %}
+    {% for f in form %}
+      <label>{{ f.label }}</label>{{ f }}
+      {% if f.help_text %}<small class="muted">{{ f.help_text }}</small>{% endif %}
+      {% if f.errors %}<div class="err">{{ f.errors|join:', ' }}</div>{% endif %}
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a href="{% url 'academics:semester_detail' sem.pk %}" class="btn btn-ghost">Cancel</a>
+  </form>
+</div>
+{% endblock %}

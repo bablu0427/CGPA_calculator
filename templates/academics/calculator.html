@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block page_title %}CGPA Calculator{% endblock %}
+{% block page_sub %}Live SGPA & CGPA across all semesters{% endblock %}
+{% block topbar_actions %}<a href="{% url 'academics:add_semester' %}" class="btn btn-primary">+ Add Semester</a>{% endblock %}
+{% block content %}
+<div class="card glass cgpa-summary">
+  <div>
+    <div class="card-label">Cumulative CGPA</div>
+    <div class="big-num neon">{{ cgpa }}</div>
+  </div>
+  <div class="formula">
+    <code>SGPA = Σ(Cᵢ × Gᵢ) / ΣCᵢ</code><br>
+    <code>CGPA = Σ(Sᵢ × Cᵢ) / ΣCᵢ</code>
+  </div>
+</div>
+
+{% for s in semesters %}
+<div class="card glass">
+  <div class="card-head">
+    <h3>Semester {{ s.name }} · <span class="muted">{{ s.year }}</span></h3>
+    <div>
+      <span class="badge">SGPA {{ s.sgpa }}</span>
+      <span class="badge">{{ s.total_credits }} cr</span>
+      <a href="{% url 'academics:semester_detail' s.pk %}" class="btn btn-ghost">Open</a>
+    </div>
+  </div>
+  {% if s.subjects.all %}
+  <table class="table">
+    <thead><tr><th>Subject</th><th>Cr</th><th>Int</th><th>Ext</th><th>Total</th><th>Grade</th><th>GP</th></tr></thead>
+    <tbody>
+      {% for sub in s.subjects.all %}
+      <tr>
+        <td>{{ sub.name }}</td><td>{{ sub.credits }}</td><td>{{ sub.internal }}</td><td>{{ sub.external }}</td>
+        <td>{{ sub.total }}</td>
+        <td><span class="grade g-{{ sub.grade }}">{{ sub.grade }}</span></td>
+        <td>{{ sub.grade_points }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="empty">No subjects added.</div>{% endif %}
+</div>
+{% empty %}
+  <div class="card glass empty">No semesters yet.</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block page_title %}Planner{% endblock %}
+{% block topbar_actions %}{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div class="card glass">
+    <h3>Add Task</h3>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% for f in form %}<label>{{ f.label }}</label>{{ f }}{% endfor %}
+      <button class="btn btn-primary">Add Task</button>
+    </form>
+  </div>
+  <div class="card glass">
+    <h3>Tasks</h3>
+    {% for t in tasks %}
+      <div class="task {% if t.completed %}done{% endif %}">
+        <div>
+          <div class="task-title">{{ t.title }}</div>
+          <div class="task-meta">{{ t.get_priority_display }}{% if t.due_date %} · due {{ t.due_date }}{% endif %}</div>
+        </div>
+        <div class="task-actions">
+          <a href="{% url 'academics:toggle_task' t.pk %}">{% if t.completed %}↩{% else %}✓{% endif %}</a>
+          <a href="{% url 'academics:delete_task' t.pk %}">🗑️</a>
+        </div>
+      </div>
+    {% empty %}<div class="empty">No tasks.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block page_title %}Marksheet — Sem {{ sem.name }}{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'academics:marksheet_pdf' sem.pk %}" class="btn btn-primary">⬇ Download PDF</a>
+{% endblock %}
+{% block content %}
+<div class="card glass marksheet">
+  <div class="ms-head">
+    <div>
+      <h2>Academic Marksheet</h2>
+      <p class="muted">Student: <b>{{ user.get_full_name|default:user.username }}</b></p>
+      <p class="muted">Semester: <b>{{ sem.name }}</b> · Year: <b>{{ sem.year }}</b></p>
+    </div>
+    <div class="ms-stamp">
+      <div class="ms-stamp-label">SGPA</div>
+      <div class="ms-stamp-val">{{ sem.sgpa }}</div>
+    </div>
+  </div>
+  <table class="table marksheet-table">
+    <thead>
+      <tr><th>Code</th><th>Subject</th><th>Credits</th><th>Internal /30</th><th>External /70</th><th>Total /100</th><th>Grade</th><th>Grade Points</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for s in sem.subjects.all %}
+      <tr>
+        <td>{{ s.code|default:"—" }}</td><td>{{ s.name }}</td><td>{{ s.credits }}</td>
+        <td>{{ s.internal }}</td><td>{{ s.external }}</td>
+        <td><b>{{ s.total }}</b></td>
+        <td><span class="grade g-{{ s.grade }}">{{ s.grade }}</span></td>
+        <td>{{ s.grade_points }}</td>
+        <td>{% if s.status == 'PASS' %}<span class="badge good">PASS</span>{% else %}<span class="badge bad">FAIL</span>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9" class="empty">No subjects.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="ms-foot">
+    <div><span class="muted">Total Credits:</span> <b>{{ sem.total_credits }}</b></div>
+    <div><span class="muted">Total Marks:</span> <b>{{ sem.total_marks }}</b></div>
+    <div><span class="muted">Percentage:</span> <b>{{ sem.percentage }}%</b></div>
+    <div><span class="muted">Result:</span> <b>{% if sem.has_backlog %}<span class="bad">FAIL ({{ sem.backlog_count }} backlog)</span>{% else %}<span class="good">PASS</span>{% endif %}</b></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block page_title %}Semester {{ sem.name }}{% endblock %}
+{% block page_sub %}SGPA: {{ sem.sgpa }} · {{ sem.total_credits }} credits{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'academics:add_subject' sem.pk %}" class="btn btn-primary">+ Add Subject</a>
+  <a href="{% url 'academics:marksheet' sem.pk %}" class="btn btn-ghost">View Marksheet</a>
+{% endblock %}
+{% block content %}
+<div class="card glass">
+  {% if sem.subjects.all %}
+  <table class="table">
+    <thead><tr>
+      <th>Code</th><th>Subject</th><th>Cr</th><th>Internal</th><th>External</th><th>Total</th><th>Grade</th><th>GP</th><th></th>
+    </tr></thead>
+    <tbody>
+      {% for s in sem.subjects.all %}
+      <tr>
+        <td>{{ s.code|default:"—" }}</td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.credits }}</td>
+        <td>{{ s.internal }}</td>
+        <td>{{ s.external }}</td>
+        <td><b>{{ s.total }}</b></td>
+        <td><span class="grade g-{{ s.grade }}">{{ s.grade }}</span></td>
+        <td>{{ s.grade_points }}</td>
+        <td class="row-actions">
+          <a href="{% url 'academics:edit_subject' s.pk %}">✏️</a>
+          <a href="{% url 'academics:delete_subject' s.pk %}" onclick="return confirm('Delete subject?')">🗑️</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <div class="empty">No subjects yet. Add your first subject.</div>
+  {% endif %}
+</div>
+
+<div class="card glass" style="display:flex;justify-content:space-between;align-items:center;">
+  <div>
+    <div class="card-label">Result</div>
+    <div class="big-num">{% if sem.has_backlog %}<span class="bad">FAIL</span>{% else %}<span class="good">PASS</span>{% endif %}</div>
+  </div>
+  <a href="{% url 'academics:delete_semester' sem.pk %}" class="btn btn-danger" onclick="return confirm('Delete this semester and all its subjects?')">Delete Semester</a>
+</div>
+{% endblock %}
